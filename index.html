@@ -56,7 +56,10 @@
           <h2 id="signup-title">Your details</h2>
 
           <form id="signup-form" novalidate>
-            <p id="session-hint" class="session-hint">Select a session to continue.</p>
+            <div id="session-hint" class="session-hint">
+              <p id="session-hint-text">Select one or more dates. Click a date again to remove it.</p>
+              <ul id="session-picks" class="session-picks" hidden></ul>
+            </div>
             <div class="field">
               <label for="name">Full name</label>
               <input
