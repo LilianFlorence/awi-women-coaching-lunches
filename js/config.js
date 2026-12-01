@@ -8,7 +8,7 @@ const CONFIG = {
 
   // Resolved against this page's URL, so a relative path works on GitHub Pages
   // (https://user.github.io/repo/) and on a local server.
-  HERO_IMAGE: "images/hero.jpg",
+HERO_IMAGE: "images/hero.png",
 
   MAX_SLOTS: 5,
 
