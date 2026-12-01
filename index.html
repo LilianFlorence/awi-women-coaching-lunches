@@ -6,9 +6,9 @@
     <title>AWI Women Coaching Lunches</title>
     <meta
       name="description"
-      content="Save a seat at an AWI Women Coaching Lunch. Four Fridays in 2027, five seats each."
+      content="Sign up for AWI Women Coaching Lunches — small-group coaching sessions."
     />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%236e2e3a' width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f4efe6'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23123a78' width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f2a8bc'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -25,15 +25,14 @@
       <img
         id="hero-image"
         class="hero-image"
-        alt="A sunlit lunch table set with linen, flowers, and glasses"
+        alt="Illustration of a group of women standing together"
       />
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="eyebrow">AWI · 2027</p>
+        <p class="eyebrow">AWI</p>
         <h1>Women Coaching <em>Lunches</em></h1>
         <p class="lede">
-          A small table, one generous hour, and room to think out loud.
-          Pick a Friday and take a seat.
+          Sign up to be a coach for a small, supportive group for an hour of connection!
         </p>
       </div>
     </header>
@@ -42,10 +41,11 @@
       <div class="layout">
         <section id="sessions" class="sessions" aria-labelledby="sessions-title">
           <div class="section-head">
-            <h2 id="sessions-title">This year’s Fridays</h2>
+            <h2 id="sessions-title">Choose your session</h2>
             <p>
-              Four lunches, noon to one, five seats each. Names appear as people
-              sign up. Email addresses stay in the sheet.
+              Each lunch is limited to 5 coaches. Pick one date (or more!), add your
+              details, and you’re set. Names appear as coaches sign up. Your email
+              stays private.
             </p>
             <p id="sheet-status" class="sheet-status" role="status"></p>
           </div>
@@ -53,12 +53,12 @@
         </section>
 
         <aside class="signup-panel" aria-labelledby="signup-title">
-          <h2 id="signup-title">Save a seat</h2>
+          <h2 id="signup-title">Your details</h2>
 
           <form id="signup-form" novalidate>
-            <p id="session-hint" class="session-hint">Choose a Friday first.</p>
+            <p id="session-hint" class="session-hint">Select a session to continue.</p>
             <div class="field">
-              <label for="name">Name</label>
+              <label for="name">Full name</label>
               <input
                 id="name"
                 name="name"
@@ -86,18 +86,18 @@
               />
               <p id="email-error" class="field-error" role="alert"></p>
               <p id="email-note" class="field-note">
-                Stored in the signup sheet. Not shown on this page.
+                Not shown on this page.
               </p>
             </div>
             <p id="form-status" class="form-status" role="status"></p>
-            <button id="submit-btn" class="btn" type="submit" disabled>Save my seat</button>
+            <button id="submit-btn" class="btn" type="submit" disabled>Confirm registration</button>
           </form>
 
           <div id="confirmation" class="confirmation" hidden>
-            <p class="confirmation-kicker">You’re in</p>
+            <p class="confirmation-kicker">You’re signed up</p>
             <p id="confirmation-text"></p>
             <button id="another-btn" class="btn btn-quiet" type="button">
-              Sign up for another Friday
+              Sign up for another date
             </button>
           </div>
         </aside>
@@ -105,11 +105,11 @@
     </main>
 
     <footer class="wrap footer">
-      <p>AWI Women Coaching Lunches · 2027</p>
+      <p>AWI Women Coaching Lunches · Questions? Reach out to Sophie, Lilian or Dewi.</p>
     </footer>
 
     <noscript>
-      <p class="noscript">Turn on JavaScript to see open seats and sign up.</p>
+      <p class="noscript">Turn on JavaScript to see the sessions and sign up.</p>
     </noscript>
 
     <script src="js/config.js"></script>
