@@ -14,7 +14,8 @@
   const emailInput = document.getElementById("email");
   const nameError = document.getElementById("name-error");
   const emailError = document.getElementById("email-error");
-  const sessionHint = document.getElementById("session-hint");
+  const sessionHintText = document.getElementById("session-hint-text");
+  const sessionPicks = document.getElementById("session-picks");
   const anotherBtn = document.getElementById("another-btn");
   const heroImg = document.getElementById("hero-image");
 
@@ -23,9 +24,10 @@
     signups[session.id] = [];
   });
 
-  let selectedId = null;
+  const selectedIds = {};
   let submitting = false;
   let introduced = false;
+  let signupsLoaded = false;
 
   function webAppUrl() {
     return String(CONFIG.WEB_APP_URL || "").trim();
@@ -113,20 +115,38 @@
           })
         : [];
     });
-    if (selectedId && isFull(selectedId)) {
-      selectedId = null;
-    }
+    CONFIG.SESSIONS.forEach(function (session) {
+      if (selectedIds[session.id] && isFull(session.id)) delete selectedIds[session.id];
+    });
   }
 
-  async function loadSignups() {
+  function chosenSessions() {
+    return CONFIG.SESSIONS.filter(function (session) {
+      return selectedIds[session.id] && !isFull(session.id);
+    });
+  }
+
+  function sessionLabel(session) {
+    return session.weekday + " " + session.dateLabel + " · " + session.time;
+  }
+
+  function joinLabels(labels) {
+    if (labels.length === 0) return "your chosen dates";
+    if (labels.length === 1) return labels[0];
+    if (labels.length === 2) return labels[0] + " and " + labels[1];
+    return labels.slice(0, -1).join(", ") + ", and " + labels[labels.length - 1];
+  }
+
+  async function loadSignups(quiet) {
     const base = webAppUrl();
     if (!base) {
+      signupsLoaded = true;
       setSheetStatus("Signups appear here once the sheet is connected.");
       render();
       return;
     }
 
-    setSheetStatus("Loading signups…");
+    if (!quiet) setSheetStatus("Loading signups…");
     try {
       const url = new URL(base);
       url.searchParams.set("action", "signups");
@@ -137,11 +157,18 @@
         throw new Error((payload && payload.error) || "Unexpected response");
       }
       applySignups(payload.sessions);
-      setSheetStatus("Signups are live from the sheet.");
+      if (!quiet) setSheetStatus("Signups are live from the sheet.");
     } catch (err) {
       setSheetStatus("Could not load signups. Check the web app URL and that the script is deployed for anyone.");
     }
+    signupsLoaded = true;
     render();
+  }
+
+  function rememberSignup(name, sessionId) {
+    const list = signups[sessionId] || [];
+    if (list.indexOf(name) === -1) list.push(name);
+    signups[sessionId] = list;
   }
 
   async function readJson(response) {
@@ -165,7 +192,7 @@
   function buildCard(session, index) {
     const full = isFull(session.id);
     const count = countFor(session.id);
-    const selected = selectedId === session.id;
+    const selected = Boolean(selectedIds[session.id]);
     const names = signups[session.id] || [];
 
     const button = document.createElement("button");
@@ -231,7 +258,12 @@
     peopleLabel.textContent = "Registered";
     people.appendChild(peopleLabel);
 
-    if (names.length === 0) {
+    if (!signupsLoaded) {
+      const waiting = document.createElement("span");
+      waiting.className = "name-empty";
+      waiting.textContent = "Loading names…";
+      people.appendChild(waiting);
+    } else if (names.length === 0) {
       const empty = document.createElement("span");
       empty.className = "name-empty";
       empty.textContent = "No signups yet — be the first.";
@@ -250,7 +282,7 @@
 
     button.append(date, time, meta, people);
     button.addEventListener("click", function () {
-      selectSession(session.id);
+      toggleSession(session.id);
     });
     return button;
   }
@@ -264,13 +296,15 @@
     return String(session.dateLabel).replace(/^\d{1,2}\s*/, "");
   }
 
-  function selectSession(id) {
+  function toggleSession(id) {
     if (isFull(id) || submitting) return;
-    selectedId = id;
+    const wasEmpty = chosenSessions().length === 0;
+    if (selectedIds[id]) delete selectedIds[id];
+    else selectedIds[id] = true;
     showForm();
     formStatusEl.textContent = "";
     render();
-    nameInput.focus();
+    if (wasEmpty && chosenSessions().length === 1) nameInput.focus();
   }
 
   function showForm() {
@@ -278,30 +312,40 @@
     confirmationEl.hidden = true;
   }
 
-  function showConfirmation(name, session) {
+  function showConfirmation(sessions) {
     formPanel.hidden = true;
     confirmationEl.hidden = false;
-    const when = session
-      ? session.weekday + " " + session.dateLabel + ", " + session.time
-      : "your chosen session";
-    confirmationText.textContent = "You’re signed up for " + when + ".";
+    const labels = sessions.map(sessionLabel);
+    confirmationText.textContent = "You’re signed up for " + joinLabels(labels) + ".";
   }
 
   function updateFormChrome() {
-    const session = selectedId ? sessionById(selectedId) : null;
-    const canSubmit = Boolean(webAppUrl()) && Boolean(session) && !isFull(selectedId) && !submitting;
+    const chosen = chosenSessions();
+    const canSubmit = Boolean(webAppUrl()) && chosen.length > 0 && !submitting;
     submitBtn.disabled = !canSubmit;
-    const when = session ? session.weekday + " " + session.dateLabel + " · " + session.time : "";
-    if (!session && !webAppUrl()) {
-      sessionHint.textContent = "Select a session. Signup opens once the sheet is connected.";
-    } else if (!session) {
-      sessionHint.textContent = "Select a session to continue.";
+    sessionPicks.replaceChildren();
+    chosen.forEach(function (session) {
+      const item = document.createElement("li");
+      item.textContent = sessionLabel(session);
+      sessionPicks.appendChild(item);
+    });
+    sessionPicks.hidden = chosen.length === 0;
+    if (chosen.length === 0 && !webAppUrl()) {
+      sessionHintText.textContent = "Select one or more dates. Signup opens once the sheet is connected.";
+    } else if (chosen.length === 0) {
+      sessionHintText.textContent = "Select one or more dates. Click a date again to remove it.";
     } else if (!webAppUrl()) {
-      sessionHint.textContent = "You selected: " + when + ". Signup opens once the sheet is connected.";
+      sessionHintText.textContent = "You’re signing up for these dates. Signup opens once the sheet is connected.";
+    } else if (chosen.length === 1) {
+      sessionHintText.textContent = "You’re signing up for this date:";
     } else {
-      sessionHint.textContent = "You selected: " + when + ".";
+      sessionHintText.textContent = "You’re signing up for these dates:";
     }
-    submitBtn.textContent = submitting ? "Sending…" : "Confirm registration";
+    submitBtn.textContent = submitting
+      ? "Sending…"
+      : chosen.length > 1
+        ? "Confirm " + chosen.length + " dates"
+        : "Confirm registration";
   }
 
   function validateForm() {
@@ -309,12 +353,9 @@
     const emailMessage = validateEmail(emailInput.value);
     setFieldError(nameInput, nameError, nameMessage);
     setFieldError(emailInput, emailError, emailMessage);
-    if (!selectedId) {
-      formStatusEl.textContent = "Please select a session.";
-      return null;
-    }
-    if (isFull(selectedId)) {
-      formStatusEl.textContent = "That session just filled. Choose another date.";
+    const chosen = chosenSessions();
+    if (chosen.length === 0) {
+      formStatusEl.textContent = "Please select at least one date.";
       return null;
     }
     if (nameMessage || emailMessage) {
@@ -325,7 +366,7 @@
     return {
       name: nameInput.value.trim(),
       email: emailInput.value.trim(),
-      sessionId: selectedId,
+      sessions: chosen,
     };
   }
 
@@ -339,30 +380,56 @@
     updateFormChrome();
     formStatusEl.textContent = "Sending…";
 
+    const saved = [];
+    const failed = [];
     try {
-      const response = await fetch(webAppUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(body),
-        cache: "no-store",
-      });
-      const payload = await readJson(response);
-      if (!payload || payload.error || payload.success !== true) {
-        const message = (payload && payload.error) || "The signup was not saved. Please try again.";
-        formStatusEl.textContent = message;
-        await loadSignups();
-        return;
+      for (let index = 0; index < body.sessions.length; index += 1) {
+        const session = body.sessions[index];
+        try {
+          const response = await fetch(webAppUrl(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              name: body.name,
+              email: body.email,
+              sessionId: session.id,
+            }),
+            cache: "no-store",
+          });
+          const payload = await readJson(response);
+          if (!payload || payload.error || payload.success !== true) {
+            failed.push({
+              session: session,
+              message: (payload && payload.error) || "The signup was not saved.",
+            });
+          } else {
+            saved.push(session);
+            delete selectedIds[session.id];
+            rememberSignup(body.name, session.id);
+            render();
+          }
+        } catch (err) {
+          failed.push({ session: session, message: "Could not reach the signup sheet." });
+        }
       }
-      const session = sessionById(body.sessionId);
-      showConfirmation(body.name, session);
-      nameInput.value = "";
-      emailInput.value = "";
-      setFieldError(nameInput, nameError, "");
-      setFieldError(emailInput, emailError, "");
-      await loadSignups();
-    } catch (err) {
-      formStatusEl.textContent = "Could not reach the signup sheet. Please try again.";
-      await loadSignups();
+
+      if (saved.length > 0 && failed.length === 0) {
+        showConfirmation(saved);
+        nameInput.value = "";
+        emailInput.value = "";
+        setFieldError(nameInput, nameError, "");
+        setFieldError(emailInput, emailError, "");
+      } else if (failed.length > 0) {
+        const problem = failed
+          .map(function (item) {
+            return sessionLabel(item.session) + ": " + item.message;
+          })
+          .join(" ");
+        formStatusEl.textContent = saved.length
+          ? "Signed up for " + joinLabels(saved.map(sessionLabel)) + ". " + problem
+          : problem;
+      }
+      loadSignups(true);
     } finally {
       submitting = false;
       updateFormChrome();
@@ -370,7 +437,9 @@
   }
 
   function resetForAnother() {
-    selectedId = null;
+    CONFIG.SESSIONS.forEach(function (session) {
+      delete selectedIds[session.id];
+    });
     showForm();
     formStatusEl.textContent = "";
     render();
