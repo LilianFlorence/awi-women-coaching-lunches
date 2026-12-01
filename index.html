@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AWI Women Coaching Lunches</title>
+    <meta
+      name="description"
+      content="Save a seat at an AWI Women Coaching Lunch. Four Fridays in 2027, five seats each."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%236e2e3a' width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f4efe6'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,520;0,9..144,640;1,9..144,520&family=Outfit:wght@380;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#sessions">Skip to sessions</a>
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <header class="hero">
+      <img
+        id="hero-image"
+        class="hero-image"
+        alt="A sunlit lunch table set with linen, flowers, and glasses"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">AWI · 2027</p>
+        <h1>Women Coaching <em>Lunches</em></h1>
+        <p class="lede">
+          A small table, one generous hour, and room to think out loud.
+          Pick a Friday and take a seat.
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="layout">
+        <section id="sessions" class="sessions" aria-labelledby="sessions-title">
+          <div class="section-head">
+            <h2 id="sessions-title">This year’s Fridays</h2>
+            <p>
+              Four lunches, noon to one, five seats each. Names appear as people
+              sign up. Email addresses stay in the sheet.
+            </p>
+            <p id="sheet-status" class="sheet-status" role="status"></p>
+          </div>
+          <div id="session-list" class="session-grid"></div>
+        </section>
+
+        <aside class="signup-panel" aria-labelledby="signup-title">
+          <h2 id="signup-title">Save a seat</h2>
+
+          <form id="signup-form" novalidate>
+            <p id="session-hint" class="session-hint">Choose a Friday first.</p>
+            <div class="field">
+              <label for="name">Name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="80"
+                placeholder="Your name"
+                aria-describedby="name-error"
+              />
+              <p id="name-error" class="field-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="254"
+                placeholder="you@example.com"
+                aria-describedby="email-error email-note"
+              />
+              <p id="email-error" class="field-error" role="alert"></p>
+              <p id="email-note" class="field-note">
+                Stored in the signup sheet. Not shown on this page.
+              </p>
+            </div>
+            <p id="form-status" class="form-status" role="status"></p>
+            <button id="submit-btn" class="btn" type="submit" disabled>Save my seat</button>
+          </form>
+
+          <div id="confirmation" class="confirmation" hidden>
+            <p class="confirmation-kicker">You’re in</p>
+            <p id="confirmation-text"></p>
+            <button id="another-btn" class="btn btn-quiet" type="button">
+              Sign up for another Friday
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="wrap footer">
+      <p>AWI Women Coaching Lunches · 2027</p>
+    </footer>
+
+    <noscript>
+      <p class="noscript">Turn on JavaScript to see open seats and sign up.</p>
+    </noscript>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
