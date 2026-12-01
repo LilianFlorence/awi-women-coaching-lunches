@@ -68,7 +68,7 @@
     const messages = [];
     if (window.location.protocol === "file:") {
       messages.push(
-        "This page was opened as a file. Live seat counts need a web address — use the GitHub Pages link, not a downloaded file."
+        "This page was opened as a file. Live signups need a web address — use the GitHub Pages link, not a downloaded file."
       );
     }
     if (!webAppUrl()) {
@@ -121,12 +121,12 @@
   async function loadSignups() {
     const base = webAppUrl();
     if (!base) {
-      setSheetStatus("Seat counts appear here once the sheet is connected.");
+      setSheetStatus("Signups appear here once the sheet is connected.");
       render();
       return;
     }
 
-    setSheetStatus("Checking seats…");
+    setSheetStatus("Loading signups…");
     try {
       const url = new URL(base);
       url.searchParams.set("action", "signups");
@@ -137,7 +137,7 @@
         throw new Error((payload && payload.error) || "Unexpected response");
       }
       applySignups(payload.sessions);
-      setSheetStatus("Seat counts are live from the signup sheet.");
+      setSheetStatus("Signups are live from the sheet.");
     } catch (err) {
       setSheetStatus("Could not load signups. Check the web app URL and that the script is deployed for anyone.");
     }
@@ -220,7 +220,7 @@
 
     const selectedMark = document.createElement("span");
     selectedMark.className = "selected-mark";
-    selectedMark.textContent = selected ? "Selected" : full ? "No seats left" : "Take a seat";
+    selectedMark.textContent = selected ? "Selected" : full ? "Full" : "Select";
 
     meta.append(meter, countEl, selectedMark);
 
@@ -228,13 +228,13 @@
     people.className = "people";
     const peopleLabel = document.createElement("span");
     peopleLabel.className = "people-label";
-    peopleLabel.textContent = "At the table";
+    peopleLabel.textContent = "Registered";
     people.appendChild(peopleLabel);
 
     if (names.length === 0) {
       const empty = document.createElement("span");
       empty.className = "name-empty";
-      empty.textContent = "Be the first to take a seat.";
+      empty.textContent = "No signups yet — be the first.";
       people.appendChild(empty);
     } else {
       const list = document.createElement("span");
@@ -283,8 +283,8 @@
     confirmationEl.hidden = false;
     const when = session
       ? session.weekday + " " + session.dateLabel + ", " + session.time
-      : "your chosen Friday";
-    confirmationText.textContent = "A seat is saved for " + name + ". See you on " + when + ".";
+      : "your chosen session";
+    confirmationText.textContent = "You’re signed up for " + when + ".";
   }
 
   function updateFormChrome() {
@@ -293,15 +293,15 @@
     submitBtn.disabled = !canSubmit;
     const when = session ? session.weekday + " " + session.dateLabel + " · " + session.time : "";
     if (!session && !webAppUrl()) {
-      sessionHint.textContent = "Choose a Friday. Signup opens once the sheet is connected.";
+      sessionHint.textContent = "Select a session. Signup opens once the sheet is connected.";
     } else if (!session) {
-      sessionHint.textContent = "Choose a Friday first.";
+      sessionHint.textContent = "Select a session to continue.";
     } else if (!webAppUrl()) {
-      sessionHint.textContent = when + ". Signup opens once the sheet is connected.";
+      sessionHint.textContent = "You selected: " + when + ". Signup opens once the sheet is connected.";
     } else {
-      sessionHint.textContent = when;
+      sessionHint.textContent = "You selected: " + when + ".";
     }
-    submitBtn.textContent = submitting ? "Saving…" : "Save my seat";
+    submitBtn.textContent = submitting ? "Sending…" : "Confirm registration";
   }
 
   function validateForm() {
@@ -310,11 +310,11 @@
     setFieldError(nameInput, nameError, nameMessage);
     setFieldError(emailInput, emailError, emailMessage);
     if (!selectedId) {
-      formStatusEl.textContent = "Choose a Friday first.";
+      formStatusEl.textContent = "Please select a session.";
       return null;
     }
     if (isFull(selectedId)) {
-      formStatusEl.textContent = "That session just filled. Choose another Friday.";
+      formStatusEl.textContent = "That session just filled. Choose another date.";
       return null;
     }
     if (nameMessage || emailMessage) {
@@ -337,7 +337,7 @@
 
     submitting = true;
     updateFormChrome();
-    formStatusEl.textContent = "Saving your seat…";
+    formStatusEl.textContent = "Sending…";
 
     try {
       const response = await fetch(webAppUrl(), {
