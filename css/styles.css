@@ -421,31 +421,38 @@ h1 em {
 }
 
 .btn {
+  appearance: none;
+  -webkit-appearance: none;
   width: 100%;
-  border: 0;
+  border: 2px solid #1d4fbf;
   border-radius: 999px;
   padding: 0.9rem 1.2rem;
-  background: var(--wine);
-  color: #fbf7f1;
+  background-color: #1d4fbf;
+  color: #ffffff;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
+  box-shadow: 0 10px 24px rgba(29, 79, 191, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  background: var(--wine-deep);
+  background-color: #123a78;
+  border-color: #123a78;
+  box-shadow: 0 14px 28px rgba(18, 58, 120, 0.32);
 }
 
 .btn:focus-visible {
-  outline: 3px solid var(--terracotta);
+  outline: 3px solid #f2a8bc;
   outline-offset: 3px;
 }
 
 .btn:disabled {
   cursor: not-allowed;
-  background: #c5d0e0;
-  color: #5c6d80;
+  background-color: #e4ebf5;
+  border-color: #e4ebf5;
+  color: #7d91a8;
+  box-shadow: none;
 }
 
 .btn-quiet {
